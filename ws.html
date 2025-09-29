@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>운전자 보험, 교체가 정답일까? | 최신 정보 인포그래픽</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f0f9ff;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #0077B6, #00B4D8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .decision-node {
+            border: 2px solid #90E0EF;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .decision-path {
+            position: relative;
+            width: 2px;
+            background-color: #00B4D8;
+            margin: 0.5rem auto;
+        }
+        .decision-path::after {
+            content: '▼';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #0077B6;
+            font-size: 1.2rem;
+        }
+        .icon-check::before {
+            content: '✔';
+            color: #0077B6;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+        .icon-cross::before {
+            content: '✖';
+            color: #ef4444;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="text-[#03045E]">
+
+    <div class="container mx-auto p-4 md:p-8">
+        
+        <header class="text-center my-12">
+            <h1 class="text-4xl md:text-6xl font-black gradient-text">당신의 운전자 보험, 그대로 괜찮을까요?</h1>
+            <p class="text-lg md:text-xl mt-4 text-[#0077B6]">최신 법규와 보장 트렌드를 반영한 운전자 보험 업그레이드 가이드</p>
+        </header>
+
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8">운전자 보험, 왜 바꿔야 할까요?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="text-5xl mb-4">⚖️</div>
+                    <h3 class="text-xl font-bold mb-2">법규 개정 완벽 반영</h3>
+                    <p class="text-gray-600">도로교통법 및 판례 변경에 따라 상향된 벌금, 형사합의금 한도를 최신 상품은 완벽하게 보장합니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="text-5xl mb-4">🛡️</div>
+                    <h3 class="text-xl font-bold mb-2">보장 범위 대폭 확대</h3>
+                    <p class="text-gray-600">과거 상품에서 미흡했던 6주 미만 사고, 변호사 선임비용 초기 지원 등 보장의 빈틈을 꼼꼼하게 채워줍니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="text-5xl mb-4">💰</div>
+                    <h3 class="text-xl font-bold mb-2">합리적인 보험료</h3>
+                    <p class="text-gray-600">보장 내용은 크게 늘었지만 보험료 인상폭은 크지 않아, 비슷한 비용으로 더 큰 혜택을 누릴 수 있습니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16 bg-white p-6 md:p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-center mb-2">핵심 보장 한도, 얼마나 달라졌을까?</h2>
+            <p class="text-center text-gray-600 mb-8">과거 보험과 최신 보험의 주요 보장 한도를 비교해보면 교체 이유가 명확해집니다.</p>
+            <div class="chart-container">
+                <canvas id="coverageComparisonChart"></canvas>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8">운전자 보험 교체, 장점과 단점</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-[#00B4D8]">
+                    <h3 class="text-2xl font-bold mb-4">교체의 장점 (Pros)</h3>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="icon-check">최신 법규에 맞춘 강화된 보장을 받을 수 있습니다.</li>
+                        <li class="icon-check">비슷하거나 더 저렴한 보험료로 더 넓은 혜택을 누립니다.</li>
+                        <li class="icon-check">보장 공백이 줄어들고 약관 해석이 명확해집니다.</li>
+                        <li class="icon-check">질병보험과 달리 면책/감액 기간이 없어 손실 위험이 적습니다.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-red-400">
+                    <h3 class="text-2xl font-bold mb-4">유지의 이점 (Cons)</h3>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="icon-cross">과거 상품의 '14급 부상 치료비' 등 일부 특약 한도가 더 높을 수 있습니다.</li>
+                        <li class="icon-cross">재가입 시 연령이나 건강 상태에 따른 보험료 변동이 있을 수 있습니다 (드묾).</li>
+                        <li class="icon-cross">기존 보험의 보장 내용만으로도 충분하다고 판단될 수 있습니다.</li>
+                        <li class="icon-cross">해지 및 재가입 절차가 번거로울 수 있습니다.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16 md:flex items-center gap-8 bg-white p-6 md:p-8 rounded-lg shadow-lg">
+            <div class="md:w-1/2">
+                <h2 class="text-3xl font-bold mb-4">영업용 운전자 보험, 왜 필수일까요?</h2>
+                <p class="text-gray-600 mb-4">택시, 버스, 화물차 등 영업용 차량은 운행 시간이 길고 사고 위험이 높아 일반 보험보다 훨씬 더 강력한 보장이 필요합니다. 사고 발생 시 운전자 개인은 물론 사업 전체의 손실을 최소화하는 안전장치입니다.</p>
+                 <ul class="space-y-2 text-gray-700">
+                    <li class="icon-check">더 큰 형사합의금 및 소송 비용 보장</li>
+                    <li class="icon-check">운행 중단에 따른 휴차 손실 보전</li>
+                    <li class="icon-check">사고로 인한 소득 상실 비용 지원</li>
+                    <li class="icon-check">운전자의 상해 및 사망에 대한 집중 보상</li>
+                </ul>
+            </div>
+            <div class="md:w-1/2 mt-8 md:mt-0">
+                <div class="chart-container h-80 md:h-96">
+                    <canvas id="commercialInsuranceChart"></canvas>
+                </div>
+                <p class="text-center text-sm text-gray-500 mt-2">영업용 운전자 보험의 핵심 보장 구성</p>
+            </div>
+        </section>
+        
+        <section class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-8">나에게 맞는 선택은? 교체 결정 체크리스트</h2>
+            <div class="max-w-md mx-auto">
+                <div class="decision-node">
+                    <p class="font-bold">1. 현재 내 운전자 보험 증권 확인하기</p>
+                </div>
+                <div class="decision-path h-12"></div>
+                <div class="decision-node">
+                    <p>주요 보장(형사합의, 벌금, 변호사) 한도가 최신 기준보다 낮은가요?</p>
+                </div>
+                <div class="decision-path h-12"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="font-bold text-[#0077B6]">YES</p>
+                        <div class="decision-node mt-2">
+                            <p>최신 상품으로 교체 또는 보강을 적극 고려하세요.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="font-bold text-red-500">NO</p>
+                        <div class="decision-node mt-2">
+                            <p>현재 보험을 유지하되, 부족한 부분만 보완하는 것을 검토하세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="text-center text-sm text-gray-500 py-8 border-t border-gray-200">
+            <p>본 인포그래픽은 제공된 정보를 바탕으로 제작되었으며, 실제 보험 상품의 약관과는 차이가 있을 수 있습니다.</p>
+            <p>보험 가입 및 해지 전 반드시 전문가와 상담하고 본인의 약관을 확인하시기 바랍니다.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const FONT_COLOR = '#03045E';
+            const GRID_COLOR = '#e0e0e0';
+
+            const processLabels = (labels) => {
+                return labels.map(label => {
+                    if (typeof label === 'string' && label.length > 16) {
+                        const words = label.split(' ');
+                        const newLabel = [];
+                        let line = '';
+                        words.forEach(word => {
+                            if ((line + word).length > 16) {
+                                newLabel.push(line.trim());
+                                line = word + ' ';
+                            } else {
+                                line += word + ' ';
+                            }
+                        });
+                        newLabel.push(line.trim());
+                        return newLabel;
+                    }
+                    return label;
+                });
+            };
+            
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                } else {
+                    return label;
+                }
+            };
+
+            if (document.getElementById('coverageComparisonChart')) {
+                const ctx1 = document.getElementById('coverageComparisonChart').getContext('2d');
+                new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: processLabels(['교통사고 처리 지원금', '변호사 선임비용', '벌금(대인/대물)']),
+                        datasets: [
+                            {
+                                label: '과거 보험',
+                                data: [5000, 1000, 2000],
+                                backgroundColor: '#90E0EF',
+                                borderColor: '#90E0EF',
+                                borderWidth: 1
+                            },
+                            {
+                                label: '최신 보험',
+                                data: [20000, 5000, 3000],
+                                backgroundColor: '#0077B6',
+                                borderColor: '#0077B6',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: FONT_COLOR
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: tooltipTitleCallback,
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += new Intl.NumberFormat('ko-KR').format(context.parsed.y) + '만원';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            },
+                            title: {
+                                display: false,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: '보장 한도 (만원)',
+                                    color: FONT_COLOR
+                                },
+                                ticks: {
+                                    color: FONT_COLOR
+                                },
+                                grid: {
+                                    color: GRID_COLOR
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: FONT_COLOR
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (document.getElementById('commercialInsuranceChart')) {
+                const ctx2 = document.getElementById('commercialInsuranceChart').getContext('2d');
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['형사 합의/배상', '법률 비용', '운전자 보상', '사업 손실 보전'],
+                        datasets: [{
+                            label: '보장 구성',
+                            data: [40, 25, 20, 15],
+                            backgroundColor: ['#0077B6', '#00B4D8', '#90E0EF', '#CAF0F8'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: FONT_COLOR,
+                                    padding: 15
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: tooltipTitleCallback,
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            },
+                            title: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
